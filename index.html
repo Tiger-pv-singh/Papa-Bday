@@ -1572,28 +1572,43 @@
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
     }
 
-    // --- Background Music Ready (bg-music.mp3) ---
+    // --- Background Music (bg-music.mp3) ---
     const bgMusic = document.getElementById('bg-music');
     const btnMusic = document.getElementById('btn-music');
     let musicPlaying = false;
+    let userPausedMusic = false;
+
+    async function startMusic() {
+      if (musicPlaying || userPausedMusic) return;
+      try {
+        await bgMusic.play();
+        musicPlaying = true;
+        btnMusic.textContent = 'Music: On';
+        btnMusic.classList.add('active');
+        btnMusic.setAttribute('aria-pressed', 'true');
+      } catch {
+        // Browser blocked autoplay before gesture; will start on first touch/slide
+      }
+    }
+
+    // Try immediate autoplay on load, plus fallback on first interaction
+    startMusic();
+    ['pointerdown', 'keydown', 'touchstart'].forEach((evt) => {
+      window.addEventListener(evt, () => { startMusic(); }, { once: true, passive: true });
+    });
 
     btnMusic.addEventListener('click', async () => {
       if (musicPlaying) {
         bgMusic.pause();
         musicPlaying = false;
+        userPausedMusic = true;
         btnMusic.textContent = 'Music: Off';
         btnMusic.classList.remove('active');
         btnMusic.setAttribute('aria-pressed', 'false');
       } else {
-        try {
-          await bgMusic.play();
-          musicPlaying = true;
-          btnMusic.textContent = 'Music: On';
-          btnMusic.classList.add('active');
-          btnMusic.setAttribute('aria-pressed', 'true');
-        } catch {
-          showToast('Add bg-music.mp3 in this folder to enable the song!');
-        }
+        userPausedMusic = false;
+        await startMusic();
+        if (!musicPlaying) showToast('Tap again to play music');
       }
     });
 
@@ -1726,6 +1741,7 @@
       label: introLabel,
       unlockedText: 'OPENED — HAPPY BIRTHDAY!',
       onUnlock: () => {
+        startMusic();
         setTimeout(() => {
           introOverlay.classList.add('dismissed');
           document.body.classList.remove('locked');
