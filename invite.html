@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>You're Invited — Dad's Birthday Dinner at Udupi Vegetarian Restaurant, Salalah | Dec 31, 8:00 PM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,700&family=IBM+Plex+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b100d;
+      --surface: #131a15;
+      --surface-2: #1b241d;
+      --amber: #f59e0b;
+      --amber-light: #fde68a;
+      --forest: #166534;
+      --emerald: #22c55e;
+      --paper: #f6f2e9;
+      --ink: #141815;
+      --line: rgba(255, 255, 255, 0.11);
+      --muted: #a1a8a3;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 15% 5%, rgba(245, 158, 11, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 30%, rgba(22, 101, 52, 0.18), transparent 44%),
+        var(--bg);
+      color: #f3f4f6;
+      line-height: 1.55;
+      overflow-x: hidden;
+      padding-bottom: calc(5.2rem + env(safe-area-inset-bottom));
+    }
+
+    body.locked { overflow: hidden; }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+    #fx-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 45;
+    }
+
+    /* Slide-to-Open Invitation Envelope */
+    .envelope-overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(245, 158, 11, 0.22), transparent 55%),
+        #070a08;
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.25rem; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+    }
+    .envelope-overlay.dismissed {
+      opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none;
+    }
+    .envelope-card {
+      width: 100%; max-width: 450px; margin: auto;
+      background: var(--paper); color: var(--ink);
+      border-radius: 16px; overflow: hidden;
+      border: 2px solid #d6d3cd;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75);
+    }
+    .env-top {
+      background: var(--ink); color: var(--amber);
+      padding: 0.9rem 1.2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 4px solid var(--amber);
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .env-body { padding: 1.65rem 1.35rem 1.25rem; text-align: center; }
+    .env-stamp {
+      display: inline-block;
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      padding: 0.28rem 0.65rem; border: 1.5px solid var(--forest);
+      color: var(--forest); border-radius: 999px; margin-bottom: 0.9rem;
+    }
+    .env-body h2 {
+      font-family: 'Fraunces', serif; font-size: clamp(1.95rem, 6vw, 2.35rem);
+      font-weight: 800; line-height: 1.08; margin-bottom: 0.55rem;
+    }
+    .env-date {
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem;
+      font-weight: 700; color: #92400e; margin-bottom: 0.65rem;
+    }
+    .env-body p { font-size: 0.94rem; color: #3f3a36; }
+    .env-foot { padding: 0 1.35rem 1.45rem; }
+
+    /* Slide-to-Open Track */
+    .slide-track {
+      position: relative; height: 54px; border-radius: 10px;
+      background: #18201a; border: 1.5px solid rgba(245, 158, 11, 0.55);
+      overflow: hidden; user-select: none; touch-action: pan-y;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .slide-fill {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+      background: linear-gradient(90deg, var(--forest), var(--amber));
+      pointer-events: none;
+    }
+    .slide-label {
+      position: relative; z-index: 1;
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.74rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: #f8fafc; pointer-events: none; padding-left: 44px;
+    }
+    .slide-handle {
+      position: absolute; left: 4px; top: 4px; bottom: 4px; width: 52px;
+      border: none; border-radius: 8px;
+      background: var(--amber); color: var(--ink);
+      display: grid; place-items: center; font-weight: 800; font-size: 1.15rem;
+      cursor: grab; z-index: 2; touch-action: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    .slide-track.unlocked { border-color: var(--forest); background: var(--forest); }
+    .slide-track.unlocked .slide-label { padding-left: 0; }
+    .slide-track.unlocked .slide-handle { display: none; }
+
+    /* Sticky Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(11, 16, 13, 0.9); backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--amber);
+    }
+    .topbar-inner {
+      max-width: 960px; margin: 0 auto; padding: 0.6rem 1rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+    }
+    .brand {
+      font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.05rem;
+      color: var(--amber); display: flex; align-items: center; gap: 0.5rem;
+    }
+    .brand-frame {
+      width: 13px; height: 18px; border: 2.5px solid var(--amber); display: inline-block;
+    }
+    .chip-btn {
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em;
+      padding: 0.4rem 0.65rem; min-height: 36px; border-radius: 6px;
+      border: 1px solid var(--line); background: var(--surface-2); color: #f3f4f6;
+      cursor: pointer; touch-action: manipulation;
+    }
+    .chip-btn.primary { background: var(--amber); color: var(--ink); border-color: var(--amber); }
+
+    /* Main Container */
+    .wrap {
+      max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 2rem;
+      display: flex; flex-direction: column; gap: 1.35rem;
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.locked .wrap { opacity: 0; transform: translateY(18px) scale(0.985); }
+
+    /* Hero Card */
+    .hero {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .hero-media {
+      position: relative; height: clamp(220px, 34vw, 320px); overflow: hidden;
+      background: #0f1712;
+    }
+    .hero-media img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .hero-media::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(11,16,13,0.16) 0%, rgba(11,16,13,0.9) 100%);
+    }
+    .corner {
+      position: absolute; width: 22px; height: 22px;
+      border-color: rgba(253, 230, 138, 0.72); border-style: solid; z-index: 2; pointer-events: none;
+    }
+    .c-tl { top: 14px; left: 14px; border-width: 2.5px 0 0 2.5px; }
+    .c-tr { top: 14px; right: 14px; border-width: 2.5px 2.5px 0 0; }
+    .hero-overlay-text {
+      position: absolute; left: 1.25rem; right: 1.25rem; bottom: 1.15rem; z-index: 2;
+    }
+    .kicker {
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      color: var(--amber-light); text-transform: uppercase; letter-spacing: 0.14em;
+      margin-bottom: 0.35rem;
+    }
+    .hero h1 {
+      font-family: 'Fraunces', serif; font-size: clamp(2rem, 6.5vw, 3.35rem);
+      font-weight: 800; line-height: 1.04; color: #fff;
+    }
+    .hero h1 span { color: var(--amber); }
+
+    .hero-footer {
+      padding: 1.25rem;
+      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1.25rem; align-items: center;
+    }
+    @media (max-width: 700px) { .hero-footer { grid-template-columns: 1fr; } }
+    .hero-lead { color: #d1d5db; font-size: 0.98rem; margin-bottom: 1rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      min-height: 46px; padding: 0.65rem 1.15rem; border-radius: 10px;
+      font-family: inherit; font-size: 0.92rem; font-weight: 800;
+      cursor: pointer; touch-action: manipulation; border: 1px solid transparent;
+      text-decoration: none;
+    }
+    .btn-amber { background: var(--amber); color: var(--ink); }
+    .btn-outline { background: var(--surface-2); color: #fff; border-color: var(--line); }
+
+    /* Countdown */
+    .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+    .cd-box {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+      padding: 0.7rem 0.35rem; text-align: center;
+    }
+    .cd-num {
+      font-family: 'Fraunces', serif; font-size: 1.65rem; font-weight: 800;
+      color: var(--amber); line-height: 1;
+    }
+    .cd-lbl {
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem;
+      color: var(--muted); text-transform: uppercase; margin-top: 0.25rem;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 16px; padding: 1.25rem;
+    }
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;
+    }
+    .panel-title { font-family: 'Fraunces', serif; font-size: 1.38rem; font-weight: 800; }
+    .mono-tag {
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; font-weight: 700;
+      padding: 0.24rem 0.55rem; border-radius: 5px;
+      background: var(--surface-2); color: var(--amber); border: 1px solid var(--line);
+      text-transform: uppercase;
+    }
+
+    /* Details Grid */
+    .details-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem;
+    }
+    @media (max-width: 560px) { .details-grid { grid-template-columns: 1fr; } }
+    .detail-item {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+      padding: 0.9rem 1rem;
+    }
+    .detail-lbl {
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; font-weight: 700;
+      color: var(--amber); text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: 0.2rem;
+    }
+    .detail-val { font-size: 1.02rem; font-weight: 700; color: #f8fafc; }
+    .detail-sub { font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; }
+
+    /* Edit Drawer for Branch */
+    .edit-drawer {
+      display: none; margin-top: 1rem; padding: 1rem; border-radius: 12px;
+      background: var(--surface-2); border: 1px dashed rgba(245, 158, 11, 0.5);
+    }
+    .edit-drawer.open { display: block; }
+    .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 0.75rem; }
+    @media (max-width: 560px) { .edit-grid { grid-template-columns: 1fr; } }
+    .form-group label {
+      display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem;
+      font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 0.28rem;
+    }
+    .input {
+      width: 100%; min-height: 42px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--bg); color: #fff;
+      padding: 0.55rem 0.75rem; font-family: inherit; font-size: 0.9rem;
+    }
+
+    /* Two Column */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    @media (max-width: 740px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* Timeline */
+    .timeline { list-style: none; display: flex; flex-direction: column; gap: 0.85rem; }
+    .timeline li {
+      display: grid; grid-template-columns: 78px 1fr; gap: 0.75rem; align-items: start;
+      padding-bottom: 0.85rem; border-bottom: 1px solid var(--line);
+    }
+    .timeline li:last-child { padding-bottom: 0; border-bottom: none; }
+    .tl-time {
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; font-weight: 700;
+      color: var(--amber); padding-top: 0.15rem;
+    }
+    .tl-title { font-weight: 700; font-size: 0.96rem; }
+    .tl-desc { font-size: 0.84rem; color: var(--muted); }
+
+    /* Menu Highlights */
+    .menu-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem;
+    }
+    @media (max-width: 480px) { .menu-grid { grid-template-columns: 1fr; } }
+    .menu-card {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+      padding: 0.8rem 0.9rem;
+    }
+    .menu-name { font-weight: 700; font-size: 0.94rem; color: var(--amber-light); margin-bottom: 0.15rem; }
+    .menu-desc { font-size: 0.81rem; color: var(--muted); }
+
+    /* Google Maps Card */
+    .map-frame {
+      width: 100%; height: 290px; border: 1px solid var(--line);
+      border-radius: 12px; background: var(--bg); display: block;
+    }
+    .map-actions {
+      display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Quick Notes / Checklist */
+    .info-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem;
+    }
+    @media (max-width: 660px) { .info-grid { grid-template-columns: 1fr; } }
+    .info-card {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+      padding: 0.9rem 1rem;
+    }
+    .info-card h3 {
+      font-family: 'Fraunces', serif; font-size: 1.05rem; color: var(--amber); margin-bottom: 0.3rem;
+    }
+    .info-card p { font-size: 0.85rem; color: #d1d5db; }
+
+    /* Bottom Mobile Dock */
+    .mobile-dock {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+      background: rgba(11, 16, 13, 0.94); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      padding: 0.55rem 0.85rem calc(0.55rem + env(safe-area-inset-bottom));
+      display: flex; justify-content: center; gap: 0.55rem;
+    }
+    .dock-btn {
+      flex: 1; max-width: 190px; min-height: 44px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--surface-2); color: #fff;
+      font-family: inherit; font-weight: 700; font-size: 0.82rem;
+      cursor: pointer; touch-action: manipulation;
+      display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+    }
+    .dock-btn.amber { background: var(--amber); color: var(--ink); border-color: var(--amber); }
+
+    .toast {
+      position: fixed; bottom: calc(4.75rem + env(safe-area-inset-bottom)); left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--surface-2); border: 1px solid var(--amber); color: #fff;
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.74rem;
+      padding: 0.55rem 0.9rem; border-radius: 8px; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease; z-index: 55;
+      max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body class="locked">
+  <canvas id="fx-canvas"></canvas>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Slide-to-Open Invitation Envelope -->
+  <div class="envelope-overlay" id="envelope" role="dialog" aria-modal="true" aria-label="Birthday Dinner Invitation">
+    <div class="envelope-card">
+      <div class="env-top">
+        <span>BIRTHDAY INVITATION</span>
+        <span>DEC 31 &bull; 8:00 PM</span>
+      </div>
+      <div class="env-body">
+        <span class="env-stamp">You're Invited</span>
+        <h2>Papaji's Birthday Dinner</h2>
+        <div class="env-date">Tomorrow at 8:00 PM &bull; Udupi Vegetarian Restaurant, Salalah</div>
+        <p>Join us tomorrow evening for a warm birthday dinner, delicious Udupi food, cake, and great company.</p>
+      </div>
+      <div class="env-foot">
+        <div class="slide-track" id="env-slider">
+          <div class="slide-fill" id="env-fill"></div>
+          <button type="button" class="slide-handle" id="env-handle" aria-label="Slide or press Enter to open invitation">&rarr;</button>
+          <span class="slide-label" id="env-label">Slide to open invitation</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-frame" aria-hidden="true"></span>
+        <span>UDUPI &bull; 8:00 PM</span>
+      </div>
+      <div style="display:flex; gap:0.4rem;">
+        <button type="button" class="chip-btn" id="btn-replay">Envelope</button>
+        <button type="button" class="chip-btn primary" id="btn-copy-invite">Share</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Hero Banner -->
+    <section class="hero">
+      <div class="hero-media">
+        <img src="wildlife-hero.jpg" alt="Golden hour stag in a misty pine forest" />
+        <span class="corner c-tl" aria-hidden="true"></span>
+        <span class="corner c-tr" aria-hidden="true"></span>
+        <div class="hero-overlay-text">
+          <div class="kicker">Thursday, December 31 &bull; 8:00 PM &bull; Salalah</div>
+          <h1>Celebrating <span>Dad's Birthday</span></h1>
+        </div>
+      </div>
+
+      <div class="hero-footer">
+        <div>
+          <p class="hero-lead">
+            We're gathering at <strong>Udupi Vegetarian Restaurant, Salalah</strong> tomorrow at <strong>8:00 PM</strong> to celebrate Dad's birthday! Come hungry for crispy dosas, warm hospitality, birthday cake, and a great evening together.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-amber" id="hero-map-btn" href="https://maps.app.goo.gl/MwRx98wwGxff8Aq58" target="_blank" rel="noopener">Open in Google Maps</a>
+            <button type="button" class="btn btn-outline" id="btn-ics">Add to Calendar</button>
+          </div>
+        </div>
+
+        <div class="countdown" aria-label="Countdown to dinner at 8 PM">
+          <div class="cd-box"><div class="cd-num" id="cd-d">00</div><div class="cd-lbl">Days</div></div>
+          <div class="cd-box"><div class="cd-num" id="cd-h">00</div><div class="cd-lbl">Hrs</div></div>
+          <div class="cd-box"><div class="cd-num" id="cd-m">00</div><div class="cd-lbl">Min</div></div>
+          <div class="cd-box"><div class="cd-num" id="cd-s">00</div><div class="cd-lbl">Sec</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Party Details -->
+    <section class="panel" id="details-section">
+      <div class="panel-head">
+        <h2 class="panel-title">Party Details</h2>
+        <span class="mono-tag">SALALAH &bull; DEC 31</span>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <div class="detail-lbl">Date</div>
+          <div class="detail-val">Thursday, December 31, 2026</div>
+          <div class="detail-sub">Tomorrow evening</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-lbl">Time</div>
+          <div class="detail-val" id="d-time">8:00 PM</div>
+          <div class="detail-sub">Please arrive on time for dinner</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-lbl">Venue</div>
+          <div class="detail-val" id="d-venue">Udupi Vegetarian Restaurant</div>
+          <div class="detail-sub" id="d-branch">Salalah, Oman</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-lbl">Dress Code</div>
+          <div class="detail-val" id="d-dress">Smart Casual / Festive</div>
+          <div class="detail-sub">Comfortable for dinner &amp; photos</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Evening Lineup & On the Table -->
+    <section class="two-col">
+      <article class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Evening Lineup</h2>
+          <span class="mono-tag">STARTS 8:00 PM</span>
+        </div>
+        <ul class="timeline">
+          <li>
+            <div class="tl-time">8:00 PM</div>
+            <div><div class="tl-title">Arrival at Udupi</div><div class="tl-desc">Meet at the restaurant &amp; get seated</div></div>
+          </li>
+          <li>
+            <div class="tl-time">8:15 PM</div>
+            <div><div class="tl-title">South Indian Feast</div><div class="tl-desc">Fresh dosas, starters, curries &amp; drinks</div></div>
+          </li>
+          <li>
+            <div class="tl-time">9:30 PM</div>
+            <div><div class="tl-title">Birthday Cake &amp; Wishes</div><div class="tl-desc">Cake cutting, laughter &amp; celebration</div></div>
+          </li>
+          <li>
+            <div class="tl-time">10:00 PM</div>
+            <div><div class="tl-title">Filter Coffee &amp; Wrap-Up</div><div class="tl-desc">Relaxed catch-up &amp; New Year's Eve cheer</div></div>
+          </li>
+        </ul>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">On the Table at Udupi</h2>
+          <span class="mono-tag">PURE VEG</span>
+        </div>
+        <div class="menu-grid">
+          <div class="menu-card">
+            <div class="menu-name">Crispy Masala Dosa</div>
+            <div class="menu-desc">Golden ghee roast served with sambar &amp; coconut chutneys</div>
+          </div>
+          <div class="menu-card">
+            <div class="menu-name">Idli &amp; Medu Vada</div>
+            <div class="menu-desc">Steamed fluffy idlis and crunchy savoury vadas</div>
+          </div>
+          <div class="menu-card">
+            <div class="menu-name">Chilli Paneer &amp; Starters</div>
+            <div class="menu-desc">Hot shared plates to kick off the celebration</div>
+          </div>
+          <div class="menu-card">
+            <div class="menu-name">Udupi Filter Coffee</div>
+            <div class="menu-desc">Classic frothy finish alongside birthday cake</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Google Maps Location Panel -->
+    <section class="panel" id="map-section">
+      <div class="panel-head">
+        <h2 class="panel-title">Find Udupi Vegetarian Restaurant</h2>
+        <span class="mono-tag">SALALAH, OMAN</span>
+      </div>
+      <iframe
+        id="gmap-frame"
+        class="map-frame"
+        title="Google Maps location for Udupi Vegetarian Restaurant, Salalah"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        src="https://maps.google.com/maps?q=17.0155828,54.0939636&t=&z=16&ie=UTF8&iwloc=&output=embed">
+      </iframe>
+      <div class="map-actions">
+        <span style="font-size:0.86rem; color:var(--muted);" id="map-label">Udupi Vegetarian Restaurant &bull; Salalah, Oman</span>
+        <a class="btn btn-amber" id="map-link" href="https://maps.app.goo.gl/MwRx98wwGxff8Aq58" target="_blank" rel="noopener">Get Directions</a>
+      </div>
+    </section>
+
+    <!-- Good to Know -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Good to Know</h2>
+        <span class="mono-tag">QUICK NOTES</span>
+      </div>
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>Parking</h3>
+          <p>Arrive a few minutes before 8:00 PM to grab easy parking near the restaurant.</p>
+        </div>
+        <div class="info-card">
+          <h3>No Formalities</h3>
+          <p>No need to bring anything special—just bring yourself and an appetite!</p>
+        </div>
+        <div class="info-card">
+          <h3>New Year's Eve</h3>
+          <p>Roads can get busy after 9:30 PM, so plan your route in Google Maps ahead of time.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-dock" aria-label="Quick actions">
+    <a class="dock-btn amber" id="dock-maps" href="https://maps.app.goo.gl/MwRx98wwGxff8Aq58" target="_blank" rel="noopener">Directions</a>
+    <button type="button" class="dock-btn" id="dock-cal">Calendar</button>
+    <button type="button" class="dock-btn" id="dock-share">Share</button>
+  </nav>
+
+  <script>
+    const START_ISO = '2026-12-31T20:00:00+04:00';
+    const VENUE_NAME = 'Udupi Vegetarian Restaurant, Salalah';
+    const MAPS_URL = 'https://maps.app.goo.gl/MwRx98wwGxff8Aq58';
+    const DRESS_CODE = 'Smart Casual / Festive';
+
+    const toastEl = document.getElementById('toast');
+    let toastT = null;
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastT);
+      toastT = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+
+    // --- Confetti ---
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    let cw = (canvas.width = window.innerWidth), ch = (canvas.height = window.innerHeight);
+    window.addEventListener('resize', () => { cw = canvas.width = window.innerWidth; ch = canvas.height = window.innerHeight; });
+    const parts = [], colors = ['#f59e0b', '#22c55e', '#f8fafc', '#fde68a'];
+    let animOn = false;
+    function confetti(n = 80) {
+      for (let i = 0; i < n; i++) {
+        parts.push({
+          x: cw * (0.2 + Math.random() * 0.6), y: ch * 0.35,
+          vx: (Math.random() - 0.5) * 12, vy: Math.random() * -11 - 2,
+          sz: Math.random() * 7 + 4, col: colors[i % colors.length],
+          r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.25, life: 130
+        });
+      }
+      if (!animOn) { animOn = true; requestAnimationFrame(tick); }
+    }
+    function tick() {
+      ctx.clearRect(0, 0, cw, ch);
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.r += p.vr; p.life--;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.col; ctx.globalAlpha = Math.max(0, p.life / 40);
+        ctx.fillRect(-p.sz / 2, -p.sz / 2, p.sz, p.sz * 0.6); ctx.restore();
+        if (p.life <= 0 || p.y > ch + 20) parts.splice(i, 1);
+      }
+      if (parts.length) requestAnimationFrame(tick); else animOn = false;
+    }
+
+    // --- Slide-to-Open Envelope ---
+    const env = document.getElementById('envelope');
+    const track = document.getElementById('env-slider');
+    const handle = document.getElementById('env-handle');
+    const fill = document.getElementById('env-fill');
+    const envLabel = document.getElementById('env-label');
+    let drag = false, sx = 0, cx = 0, max = 0, unlocked = false;
+
+    function setPos(px, anim) {
+      handle.style.transition = anim ? 'transform 0.25s cubic-bezier(0.22,1,0.36,1)' : 'none';
+      fill.style.transition = anim ? 'width 0.25s cubic-bezier(0.22,1,0.36,1)' : 'none';
+      handle.style.transform = `translateX(${px}px)`;
+      const pct = max > 0 ? Math.min(100, Math.round(((px + handle.offsetWidth) / track.clientWidth) * 100)) : 0;
+      fill.style.width = `${px > 2 ? pct : 0}%`;
+    }
+    function unlockEnv() {
+      if (unlocked) return;
+      unlocked = true;
+      max = Math.max(max, track.clientWidth - handle.offsetWidth - 8);
+      setPos(max, true);
+      track.classList.add('unlocked');
+      envLabel.textContent = 'SEE YOU AT 8:00 PM!';
+      setTimeout(() => {
+        env.classList.add('dismissed');
+        document.body.classList.remove('locked');
+        confetti(100);
+      }, 220);
+    }
+    handle.addEventListener('pointerdown', (e) => {
+      if (unlocked) return;
+      e.preventDefault(); drag = true;
+      max = track.clientWidth - handle.offsetWidth - 8;
+      sx = e.clientX - cx; handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener('pointermove', (e) => {
+      if (!drag || unlocked) return;
+      cx = Math.max(0, Math.min(max, e.clientX - sx)); setPos(cx, false);
+    });
+    function endDrag() {
+      if (!drag || unlocked) return;
+      drag = false;
+      if (max > 0 && cx >= max * 0.76) unlockEnv(); else { cx = 0; setPos(0, true); }
+    }
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+    handle.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unlockEnv(); }
+    });
+    document.getElementById('btn-replay').addEventListener('click', () => {
+      unlocked = false; cx = 0; track.classList.remove('unlocked');
+      envLabel.textContent = 'Slide to open invitation'; setPos(0, false);
+      document.body.classList.add('locked'); env.classList.remove('dismissed');
+    });
+
+    // --- Countdown to 8:00 PM Dec 31 ---
+    function updateCountdown() {
+      const diff = Math.max(0, new Date(START_ISO).getTime() - Date.now());
+      document.getElementById('cd-d').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      document.getElementById('cd-h').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+      document.getElementById('cd-m').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      document.getElementById('cd-s').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // --- Add to Calendar (.ics) ---
+    function downloadICS() {
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Family Invite//Dads Birthday//EN',
+        'BEGIN:VEVENT',
+        'DTSTART:20261231T160000Z',
+        'DTEND:20261231T183000Z',
+        'SUMMARY:Dad\'s Birthday Dinner at Udupi Restaurant',
+        `LOCATION:${VENUE_NAME}`,
+        `DESCRIPTION:Celebrating Dad's Birthday tomorrow at 8:00 PM! Dress code: ${DRESS_CODE} — Map: ${MAPS_URL}`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'dads-birthday-udupi.ics';
+      a.click(); URL.revokeObjectURL(url);
+      toast('Calendar invite downloaded!');
+    }
+    document.getElementById('btn-ics').addEventListener('click', downloadICS);
+    document.getElementById('dock-cal').addEventListener('click', downloadICS);
+
+    // --- Share ---
+    async function shareInvite() {
+      const text = `You're invited to Dad's Birthday Dinner!\nDate: Tomorrow, Dec 31, 2026\nTime: 8:00 PM\nVenue: ${VENUE_NAME}\nMap: ${MAPS_URL}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: "Dad's Birthday Dinner at Udupi", text, url: location.href }); return; } catch {}
+      }
+      try { await navigator.clipboard.writeText(text); toast('Invite copied — paste to share!'); } catch { toast('Share this page link with guests!'); }
+    }
+    document.getElementById('btn-copy-invite').addEventListener('click', shareInvite);
+    document.getElementById('dock-share').addEventListener('click', shareInvite);
+  </script>
+</body>
+</html>
